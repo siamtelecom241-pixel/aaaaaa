@@ -61,6 +61,7 @@ export function createMainMenuController(container, callbacks) {
       progress,
       isFullscreen,
       unlockBanner,
+      androidStatus,
     } = state;
 
     if (!nameInitialized) {
@@ -557,6 +558,32 @@ export function createMainMenuController(container, callbacks) {
               : ''
           }
 
+          ${
+            androidStatus && !androidStatus.isOnline
+              ? `
+            <div class="stat-chip" style="border-color: rgba(245, 158, 11, 0.55); background: rgba(120, 53, 15, 0.45);">
+              ${iconSvg('wifiOff', 'icon icon-sm text-amber')}
+              <span class="font-display text-amber-soft" style="font-size: 11px; font-weight: 800;">OFFLINE AI READY</span>
+            </div>
+          `
+              : ''
+          }
+
+          ${
+            androidStatus && !androidStatus.isStandalone && !androidStatus.isNativeAndroid
+              ? `
+            <button type="button" data-mm-act="install-app" class="btn-pill-glass" style="${
+              androidStatus.isInstallable
+                ? 'border-color: rgba(52, 211, 153, 0.75); background: rgba(6, 78, 59, 0.72); color: #6ee7b7;'
+                : 'border-color: rgba(56, 189, 248, 0.55); color: #7dd3fc;'
+            }">
+              ${iconSvg('download', 'icon icon-md')}
+              <span>${androidStatus.isInstallable ? 'INSTALL APP' : 'ANDROID APP'}</span>
+            </button>
+          `
+              : ''
+          }
+
           <button type="button" data-mm-act="mute" class="btn-pill-glass">
             ${settings.muted ? iconSvg('volumeOff', 'icon icon-md text-red') : iconSvg('volumeOn', 'icon icon-md text-emerald')}
             <span>SOUND</span>
@@ -636,6 +663,9 @@ export function createMainMenuController(container, callbacks) {
       });
     });
 
+    container.querySelector('[data-mm-act="install-app"]')?.addEventListener('click', () => {
+      callbacks.onInstallApp?.();
+    });
     container.querySelector('[data-mm-act="mute"]')?.addEventListener('click', () => {
       callbacks.onUpdateSettings({ ...settings, muted: !settings.muted });
     });

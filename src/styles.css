@@ -39,10 +39,13 @@ body,
   margin: 0;
   padding: 0;
   overflow: hidden;
+  overscroll-behavior: none;
   background-color: var(--bg-obsidian);
   color: var(--text-main);
   font-family: 'Rajdhani', system-ui, -apple-system, sans-serif;
   touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
   -webkit-user-select: none;
   user-select: none;
 }
@@ -100,7 +103,11 @@ button {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 12px;
+  padding:
+    max(12px, env(safe-area-inset-top))
+    max(12px, env(safe-area-inset-right))
+    max(12px, env(safe-area-inset-bottom))
+    max(12px, env(safe-area-inset-left));
 }
 
 .world-overlays {
@@ -125,7 +132,11 @@ button {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  padding:
+    max(16px, env(safe-area-inset-top))
+    max(16px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
 }
 
 .modal-layer.is-victory {
@@ -1868,7 +1879,13 @@ input[type='range'].racing-slider::-moz-range-thumb {
 
 /* Responsive Breakpoints */
 @media (min-width: 640px) {
-  .ui-layer { padding: 20px; }
+  .ui-layer {
+    padding:
+      max(20px, env(safe-area-inset-top))
+      max(20px, env(safe-area-inset-right))
+      max(20px, env(safe-area-inset-bottom))
+      max(20px, env(safe-area-inset-left));
+  }
   .brand-svg { height: 56px; }
   .menu-main-bottom {
     flex-direction: row;

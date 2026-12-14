@@ -148,3 +148,57 @@ export function renderGameOverModal(container, state, callbacks) {
   container.querySelector('[data-go-act="menu"]')?.addEventListener('click', callbacks.onGoMenu);
   container.querySelector('[data-go-act="replay"]')?.addEventListener('click', callbacks.onPlayAgain);
 }
+
+export function renderInstallGuideModal(container, androidStatus, onClose) {
+  const isIOS = Boolean(androidStatus?.isIOS);
+  const isAndroid = Boolean(androidStatus?.isAndroidDevice);
+
+  container.className = 'modal-layer';
+  container.innerHTML = `
+    <div class="modal-backdrop"></div>
+    <div class="modal-card modal-sm" style="text-align: left;">
+      <div class="row-between" style="margin-bottom: 10px;">
+        <div class="row-gap-2">
+          ${iconSvg('smartphone', 'icon icon-lg text-emerald')}
+          <h2 class="font-display text-amber" style="margin: 0; font-size: 16px; font-weight: 900; letter-spacing: 0.05em;">
+            ${isIOS ? 'INSTALL ON IPHONE / IPAD' : 'INSTALL ANDROID APP'}
+          </h2>
+        </div>
+        <button type="button" data-inst-close="1" class="btn-icon-square">${iconSvg('x', 'icon icon-md')}</button>
+      </div>
+
+      ${
+        isIOS
+          ? `
+        <p class="text-soft" style="margin: 0 0 12px; font-size: 13px; line-height: 1.45;">
+          Add <strong>Drift Arena 3D</strong> to your home screen for fullscreen offline play:
+        </p>
+        <div class="settings-box col-gap-2" style="padding: 12px; font-size: 12px; color: #e5e5e5;">
+          <div>1. Tap the <strong>Share</strong> icon in the Safari toolbar.</div>
+          <div>2. Scroll down and tap <strong>Add to Home Screen</strong>.</div>
+          <div>3. Tap <strong>Add</strong> to launch in fullscreen app mode.</div>
+        </div>
+      `
+          : `
+        <p class="text-soft" style="margin: 0 0 12px; font-size: 13px; line-height: 1.45;">
+          Install <strong>Drift Arena 3D</strong> directly onto your ${isAndroid ? 'Android device' : 'device'} for fullscreen landscape gameplay, home-screen launch, and full offline play:
+        </p>
+        <div class="settings-box col-gap-2" style="padding: 12px; font-size: 12px; color: #e5e5e5;">
+          <div>1. Open your browser menu (<strong>⋮</strong> in Chrome or Edge).</div>
+          <div>2. Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.</div>
+          <div>3. Confirm <strong>Install</strong> to create the native app icon.</div>
+        </div>
+      `
+      }
+
+      <button type="button" data-inst-close="1" class="btn-amber w-full" style="margin-top: 16px; padding: 10px;">
+        GOT IT
+      </button>
+    </div>
+  `;
+
+  container.querySelectorAll('[data-inst-close]').forEach((btn) => {
+    btn.addEventListener('click', onClose);
+  });
+}
+

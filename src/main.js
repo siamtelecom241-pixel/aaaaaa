@@ -14,6 +14,7 @@ import {
 } from './constants/gameData';
 import { DriftGameEngine } from './game/DriftGameEngine';
 import { MultiplayerClient } from './network/MultiplayerClient';
+import { androidApp } from './platform/androidApp';
 import { crazyGamesSdk } from './platform/crazyGamesSdk';
 import { playerBridge } from './platform/playerBridge';
 import { createControllerCustomizerController } from './ui/controllerCustomizer.js';
@@ -25,7 +26,11 @@ import {
   createMultiplayerHudController,
   updateWorldOverlays,
 } from './ui/multiplayerHud.js';
-import { renderGameOverModal, renderPauseModal } from './ui/overlays.js';
+import {
+  renderGameOverModal,
+  renderInstallGuideModal,
+  renderPauseModal,
+} from './ui/overlays.js';
 import { createSettingsModalController } from './ui/settingsModal.js';
 import { toggleHidden } from './ui/utils.js';
 import { renderVictoryModal } from './ui/victoryModal.js';
@@ -115,8 +120,10 @@ async function bootstrap() {
     roundReward: null,
     unlockBanner: null,
     showSettingsModal: false,
+    showInstallModal: false,
     showCustomizer: false,
     isFullscreen: Boolean(document.fullscreenElement),
+    androidStatus: androidApp.getStatus(),
     mpConnectionStatus: 'disconnected',
     mpPingMs: 0,
     mpLobby: null,
@@ -247,6 +254,7 @@ async function bootstrap() {
     onGarageOrbit: (dy, dz) => engine?.adjustGarageCamera(dy, dz, true),
     onGarageResetView: () => engine?.resetGarageCamera(),
     onToggleFullscreen: toggleFullscreen,
+    onInstallApp: handleInstallApp,
   });
 
   const settingsModalCtrl = createSettingsModalController(modalLayerEl, {
@@ -332,6 +340,7 @@ async function bootstrap() {
     const activelyPlaying =
       state.screen === 'playing' &&
       !state.showSettingsModal &&
+      !state.showInstallModal &&
       !state.showCustomizer &&
       !document.hidden;
 
@@ -341,6 +350,7 @@ async function bootstrap() {
 
     engine?.sound.setVisibilityPaused(shouldSuspendAudio);
     engine?.setPageHidden(Boolean(document.hidden));
+    void androidApp.setWakeLockActive(activelyPlaying);
 
     if (activelyPlaying && !prevActivelyPlaying) {
       crazyGamesSdk.gameplayStart();
@@ -633,9 +643,75 @@ async function bootstrap() {
 
   function toggleFullscreen() {
     if (!document.fullscreenElement) {
-      void document.documentElement.requestFullscreen?.().catch(() => {});
+      void document.documentElement.requestFullscreen?.()
+        .then(() => androidApp.tryLockLandscape())
+        .catch(() => {});
     } else {
       void document.exitFullscreen?.().catch(() => {});
+    }
+  }
+
+  async function handleInstallApp() {
+    const outcome = await androidApp.triggerInstall();
+    if (outcome === 'accepted') {
+      state.showInstallModal = false;
+      state.androidStatus = androidApp.getStatus();
+      showToast('DRIFT ARENA 3D INSTALLED TO DEVICE!');
+      renderAll();
+      return;
+    }
+    if (outcome === 'unavailable') {
+      state.showInstallModal = true;
+      renderAll();
+    }
+  }
+
+  function handleHardwareBack() {
+    if (state.showCustomizer) {
+      state.showCustomizer = false;
+      syncEngineScreenState();
+      renderAll();
+      return;
+    }
+    if (state.showSettingsModal) {
+      state.showSettingsModal = false;
+      settingsModalCtrl.close();
+      syncEngineScreenState();
+      renderAll();
+      return;
+    }
+    if (state.showInstallModal) {
+      state.showInstallModal = false;
+      renderAll();
+      return;
+    }
+    if (state.screen === 'playing') {
+      pauseActiveGame();
+      return;
+    }
+    if (state.screen === 'paused') {
+      resumeActiveGame();
+      return;
+    }
+    if (state.screen === 'matchmaking') {
+      handleLeaveMultiplayerToMenu('main');
+      return;
+    }
+    if (state.screen === 'gameover' || state.screen === 'victory') {
+      if (state.sessionKind === 'multiplayer') {
+        handleLeaveMultiplayerToMenu('main');
+      } else {
+        state.menuTab = 'main';
+        state.screen = 'menu';
+        syncEngineScreenState();
+        renderAll();
+      }
+      return;
+    }
+    if (state.screen === 'menu' && state.menuTab !== 'main') {
+      state.menuTab = 'main';
+      syncEngineScreenState();
+      renderAll();
     }
   }
 
@@ -792,6 +868,7 @@ async function bootstrap() {
       progress: state.progress,
       isFullscreen: state.isFullscreen,
       unlockBanner: state.unlockBanner,
+      androidStatus: state.androidStatus,
     });
   }
 
@@ -855,18 +932,24 @@ async function bootstrap() {
     toggleHidden(customizerLayerEl, !state.showCustomizer);
 
     const showSettings = state.showSettingsModal && !state.showCustomizer;
-    const showMatchmaking = state.screen === 'matchmaking' && !showSettings && !state.showCustomizer;
-    const showPaused = state.screen === 'paused' && !showSettings && !state.showCustomizer;
-    const showVictory = state.screen === 'victory' && Boolean(state.mpMatchResult) && !showSettings && !state.showCustomizer;
-    const showGameOver = state.screen === 'gameover' && !showSettings && !state.showCustomizer;
+    const showInstall = state.showInstallModal && !showSettings && !state.showCustomizer;
+    const showMatchmaking = state.screen === 'matchmaking' && !showSettings && !showInstall && !state.showCustomizer;
+    const showPaused = state.screen === 'paused' && !showSettings && !showInstall && !state.showCustomizer;
+    const showVictory = state.screen === 'victory' && Boolean(state.mpMatchResult) && !showSettings && !showInstall && !state.showCustomizer;
+    const showGameOver = state.screen === 'gameover' && !showSettings && !showInstall && !state.showCustomizer;
 
-    const hasModal = showSettings || showMatchmaking || showPaused || showVictory || showGameOver;
+    const hasModal = showSettings || showInstall || showMatchmaking || showPaused || showVictory || showGameOver;
     toggleHidden(modalLayerEl, !hasModal);
 
     if (showSettings) {
       settingsModalCtrl.render({
         settings: state.settings,
         isFullscreen: state.isFullscreen,
+      });
+    } else if (showInstall) {
+      renderInstallGuideModal(modalLayerEl, state.androidStatus, () => {
+        state.showInstallModal = false;
+        renderAll();
       });
     } else if (showMatchmaking) {
       renderMatchmakingModal(
@@ -1485,6 +1568,15 @@ async function bootstrap() {
       });
     },
     getState: () => getPlayerStateSnapshot(),
+  });
+
+  // Initialize Android PWA / Capacitor runtime & hardware back navigation
+  state.androidStatus = androidApp.init({
+    onStatusChange: (nextStatus) => {
+      state.androidStatus = nextStatus;
+      if (state.screen === 'menu') renderMenuOnly();
+    },
+    onHardwareBack: handleHardwareBack,
   });
 
   // Initial render & finish loading state

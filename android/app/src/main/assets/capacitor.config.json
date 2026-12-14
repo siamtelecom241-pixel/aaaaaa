@@ -1,0 +1,14 @@
+{
+	"appId": "com.driftarena3d.app",
+	"appName": "Drift Arena 3D",
+	"webDir": "dist",
+	"server": {
+		"androidScheme": "https"
+	},
+	"android": {
+		"backgroundColor": "#0a0c10",
+		"allowMixedContent": false,
+		"captureInput": true,
+		"webContentsDebuggingEnabled": false
+	}
+}

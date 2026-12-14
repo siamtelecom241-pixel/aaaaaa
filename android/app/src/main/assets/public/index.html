@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0a0c10" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Drift Arena" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <title>Remix Drift Arena 3D — Car Drifting &amp; Stunt Arena</title>
+    <meta
+      name="description"
+      content="3D sports car drifting, nitro boost, aerial stunts, and non-violent Pulse Tag arena game."
+    />
+    <meta
+      property="og:title"
+      content="Remix Drift Arena 3D — Car Drifting &amp; Stunt Arena"
+    />
+    <meta
+      property="og:description"
+      content="3D sports car drifting, nitro boost, aerial stunts, and non-violent Pulse Tag arena game."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js" async></script>
+    <script type="module" crossorigin src="./assets/index-DkZ1k72K.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/three-BbGVvEEg.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-D4an8iv6.css">
+  <link rel="manifest" href="./manifest.webmanifest"></head>
+  <body>
+    <main id="app" class="app-shell">
+      <div
+        id="viewport"
+        class="viewport"
+        aria-label="3D Drift Arena Viewport"
+      ></div>
+
+      <div
+        id="loading-overlay"
+        class="loading-overlay"
+        role="status"
+        aria-live="polite"
+      >
+        <div class="loading-card">
+          <div class="loading-badge">REMIX DRIFT ARENA 3D</div>
+          <h1 class="font-display loading-title">INITIALIZING ARENA</h1>
+          <div class="loading-bar-track">
+            <div id="loading-bar-fill" class="loading-bar-fill" style="width: 8%;"></div>
+          </div>
+          <div class="loading-meta-row">
+            <span id="loading-stage" class="loading-stage">Preparing 3D engine...</span>
+            <span id="loading-pct" class="font-display loading-pct tabular-nums">8%</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="webgl-fallback" class="webgl-fallback hidden" role="alert">
+        <div class="webgl-fallback-card">
+          <h2 class="font-display webgl-fallback-title">3D GRAPHICS PAUSED</h2>
+          <p id="webgl-fallback-msg" class="webgl-fallback-msg">
+            WebGL rendering context could not be initialized or was interrupted.
+          </p>
+          <button id="webgl-retry-btn" type="button" class="btn-amber">
+            RELOAD ARENA
+          </button>
+        </div>
+      </div>
+
+      <section
+        id="menu-layer"
+        class="ui-layer"
+        aria-label="Main Menu and Garage"
+      ></section>
+
+      <section
+        id="mp-world-overlays"
+        class="world-overlays hidden"
+        aria-hidden="true"
+      ></section>
+
+      <section
+        id="hud-layer"
+        class="ui-layer hidden"
+        aria-label="Gameplay HUD"
+      ></section>
+
+      <section
+        id="touch-layer"
+        class="touch-layer hidden"
+        aria-label="Mobile Touch Controls"
+      ></section>
+
+      <section
+        id="modal-layer"
+        class="modal-layer hidden"
+        role="dialog"
+        aria-modal="true"
+      ></section>
+
+      <section
+        id="customizer-layer"
+        class="customizer-layer hidden"
+        aria-label="Touch Controller Customizer"
+      ></section>
+    </main>
+
+    <noscript>
+      <div class="noscript-banner">
+        JavaScript is required to run Drift Arena 3D.
+      </div>
+    </noscript>
+
+  </body>
+</html>

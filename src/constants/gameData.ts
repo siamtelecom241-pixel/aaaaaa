@@ -437,7 +437,8 @@ export const DEFAULT_TOUCH_LAYOUT: TouchLayoutMap = {
 function detectDefaultControlMode(): 'touch' | 'wasd' {
   if (typeof window !== 'undefined' && typeof navigator !== 'undefined') {
     const coarse = window.matchMedia?.('(pointer: coarse)').matches;
-    if (coarse && (navigator.maxTouchPoints ?? 0) > 0 && window.innerWidth < 1024) {
+    const isAndroid = /android/i.test(navigator.userAgent);
+    if ((coarse && (navigator.maxTouchPoints ?? 0) > 0) || isAndroid) {
       return 'touch';
     }
   }
